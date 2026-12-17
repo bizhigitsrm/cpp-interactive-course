@@ -6,7 +6,10 @@
   const LECTURES = [
     ...(window.COURSE_LECTURES_PART1 || []),
     ...(window.COURSE_LECTURES_PART2 || [])
-  ];
+  ].map(lec => ({
+    ...lec,
+    practice: (window.COURSE_TASKS && window.COURSE_TASKS[lec.id]) ? window.COURSE_TASKS[lec.id] : (lec.practice || [])
+  }));
 
   const STORAGE_KEY = 'cpp_kz_course_state_v1';
   let state = loadState();
@@ -17,9 +20,13 @@
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.solvedTasks)) parsed.solvedTasks = [];
+        return parsed;
+      }
     } catch (_) {}
-    return { completed: [], theme: 'light', quizScores: {} };
+    return { completed: [], theme: 'light', quizScores: {}, solvedTasks: [] };
   }
 
   function saveState() {
@@ -313,37 +320,99 @@
     `).join('');
   }
 
-  function renderPracticeTab(panel, lec) {
-    const levels = ['A', 'B', 'C'];
-    panel.innerHTML = levels.map(lvl => {
-      const items = lec.practice.filter(t => t.level === lvl);
-      if (!items.length) return '';
-      return `
-        <div class="level-group">
-          <span class="level-badge level-${lvl}">${lvl} деңгейі</span>
-          ${items.map((t, i) => `
-            <div class="task-card">
-              <div class="task-card-header">
-                <div>
-                  <h3 class="task-title">${esc(t.title)}</h3>
-                  <p class="task-desc">${esc(t.desc)}</p>
-                </div>
-              </div>
-              <button class="btn btn-secondary btn-sm" data-toggle-sol="${lvl}_${i}">Шешімін көру</button>
-              <div class="solution-drawer hidden" id="sol_${lvl}_${i}">
-                ${renderCodeBlock(t.solution, 'Үлгі шешім (C++)')}
-              </div>
-            </div>
+  function renderPracticeTab(panel, lec, filterLevel = 'ALL') {
+    const tasks = lec.practice || [];
+    const solvedInLec = tasks.filter(t => state.solvedTasks.includes(t.id)).length;
+    const visible = filterLevel === 'ALL' ? tasks : tasks.filter(t => t.level === filterLevel);
+
+    panel.innerHTML = `
+      <div class="practice-toolbar">
+        <div class="filter-pills">
+          ${['ALL', 'A', 'B', 'C'].map(lvl => `
+            <button class="filter-pill ${filterLevel === lvl ? 'active' : ''}" data-filter-lvl="${lvl}">
+              ${lvl === 'ALL' ? `Барлығы (${tasks.length})` : `${lvl} деңгейі (${tasks.filter(t => t.level === lvl).length})`}
+            </button>
           `).join('')}
         </div>
-      `;
-    }).join('');
+        <div style="font-size:13px;font-weight:600;color:var(--text-secondary)">
+          Орындалды: <strong style="color:var(--success)">${solvedInLec} / ${tasks.length}</strong>
+        </div>
+      </div>
+
+      ${visible.map((t, i) => {
+        const isSolved = state.solvedTasks.includes(t.id);
+        const key = `${t.id || i}`;
+        return `
+          <div class="task-card ${isSolved ? 'is-solved' : ''}">
+            <div class="task-card-header">
+              <div>
+                <span class="level-badge level-${t.level}" style="margin-bottom:6px">${t.level} деңгейі</span>
+                <h3 class="task-title">${esc(t.title)}</h3>
+                <p class="task-desc">${esc(t.desc)}</p>
+              </div>
+            </div>
+            ${(t.sampleIn || t.sampleOut) ? `
+              <div class="task-io-grid">
+                <div class="task-io-box">
+                  <div class="task-io-label">Кіріс (Input)</div>
+                  <pre>${esc(t.sampleIn || '—')}</pre>
+                </div>
+                <div class="task-io-box">
+                  <div class="task-io-label">Шығыс (Output)</div>
+                  <pre>${esc(t.sampleOut || '—')}</pre>
+                </div>
+              </div>
+            ` : ''}
+            <div class="task-actions">
+              ${t.hint ? `<button class="btn btn-secondary btn-sm" data-toggle-hint="${key}">Көмек</button>` : ''}
+              <button class="btn btn-secondary btn-sm" data-toggle-sol="${key}">Шешімін көру</button>
+              <button class="btn btn-secondary btn-sm solve-btn ${isSolved ? 'solved' : ''}" data-toggle-done="${key}">
+                ${isSolved ? 'Орындалды ✓' : 'Орындадым'}
+              </button>
+            </div>
+            ${t.hint ? `<div class="hint-box hidden" id="hint_${key}"><strong>Кеңес:</strong> ${esc(t.hint)}</div>` : ''}
+            <div class="solution-drawer hidden" id="sol_${key}">
+              ${renderCodeBlock(t.solution, 'Толық C++ шешімі')}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    `;
+
+    bindCopyButtons(panel);
+
+    panel.querySelectorAll('[data-filter-lvl]').forEach(btn => {
+      btn.addEventListener('click', () => renderPracticeTab(panel, lec, btn.dataset.filterLvl));
+    });
+
+    panel.querySelectorAll('[data-toggle-hint]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const box = document.getElementById('hint_' + btn.dataset.toggleHint);
+        const hidden = box.classList.toggle('hidden');
+        btn.textContent = hidden ? 'Көмек' : 'Көмекті жасыру';
+      });
+    });
 
     panel.querySelectorAll('[data-toggle-sol]').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = document.getElementById('sol_' + btn.dataset.toggleSol);
         const hidden = target.classList.toggle('hidden');
         btn.textContent = hidden ? 'Шешімін көру' : 'Шешімін жасыру';
+      });
+    });
+
+    panel.querySelectorAll('[data-toggle-done]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.toggleDone;
+        const idx = state.solvedTasks.indexOf(id);
+        if (idx === -1) {
+          state.solvedTasks.push(id);
+          showToast('Тапсырма орындалды деп белгіленді!');
+        } else {
+          state.solvedTasks.splice(idx, 1);
+        }
+        saveState();
+        renderPracticeTab(panel, lec, filterLevel);
       });
     });
   }
@@ -633,6 +702,7 @@
     document.getElementById('reset-progress-btn').addEventListener('click', () => {
       state.completed = [];
       state.quizScores = {};
+      state.solvedTasks = [];
       saveState();
       renderSidebar();
       if (currentView === 'home') renderHome();
