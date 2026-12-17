@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="kk" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ Интерактивті Курсы — 2–11 дәрістер</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Mobile overlay -->
+  <div id="sidebar-overlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Курс навигациясы">
+      <div class="sidebar-header">
+        <div class="brand" id="brand-home" role="button" tabindex="0">
+          <div class="brand-badge">C++</div>
+          <div class="brand-text">
+            <span class="brand-title">C++ Негіздері</span>
+            <span class="brand-sub">Интерактивті курс</span>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Мәзірді жабу">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Course Progress Card -->
+      <div class="progress-card">
+        <div class="progress-card-top">
+          <span class="progress-label">Жалпы прогресс</span>
+          <span id="overall-progress-pct" class="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div id="overall-progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="completed-count">0 / 10 дәріс аяқталды</span>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="sidebar-search">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="search-input" placeholder="Тақырып немесе термин іздеу..." autocomplete="off" />
+        <button id="search-clear" class="search-clear hidden" aria-label="Тазалау">&times;</button>
+      </div>
+      <div id="search-results" class="search-results hidden"></div>
+
+      <!-- Lectures Navigation List -->
+      <nav class="nav-list" id="lecture-nav">
+        <!-- Populated dynamically by app.js -->
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <button id="final-exam-btn" class="exam-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          <span>Қорытынды тест</span>
+        </button>
+        <button id="reset-progress-btn" class="ghost-btn-sm" title="Прогресті нөлдеу">Прогресті тазалау</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Мәзірді ашу">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div id="topbar-breadcrumb" class="breadcrumb">Басты бет</div>
+        </div>
+        <div class="topbar-right">
+          <button id="mark-complete-btn" class="complete-toggle-btn hidden">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Аяқталды деп белгілеу</span>
+          </button>
+          <button id="theme-toggle-btn" class="icon-btn" aria-label="Тақырып түсін ауыстыру" title="Жарық / Қараңғы режим">
+            <svg id="theme-icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content">
+        <!-- Rendered dynamically by app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (standard non-module scripts so file:// works without CORS issues) -->
+  <script src="data/lectures_part1.js"></script>
+  <script src="data/lectures_part2.js"></script>
+  <script src="labs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
